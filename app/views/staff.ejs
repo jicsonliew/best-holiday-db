@@ -1,0 +1,16 @@
+<div class="page-heading"><div><h1>Staff directory</h1><p>Manage existing staff names, departments and access roles.</p></div><a class="button secondary" href="/audit">View audit history</a></div>
+<% if (!directory.length) { %><p class="panel empty">No staff records.</p><% } %>
+<section class="panel">
+<% for (const person of directory) { %><details class="padded group-row">
+  <summary><%= person.staff_name %> · <%= person.role_name %></summary>
+  <p class="muted"><%= person.username %> · <%= person.department_name %></p>
+  <form method="post" action="/staff/<%= person.staff_id %>" class="fields form-grid subsection">
+    <%- include('csrf') %>
+    <label>Staff name<input name="name" value="<%= person.staff_name %>" maxlength="120" required></label>
+    <label>Department<select name="department"><% for (const department of departments) { %><option value="<%= department.department_id %>" <%= person.department_id === department.department_id ? 'selected' : '' %>><%= department.department_name %></option><% } %></select></label>
+    <label>Access role<select name="role" <%= person.staff_id === staff.staff_id ? 'disabled' : '' %>><% for (const role of roles) { %><option value="<%= role.role_id %>" <%= person.role_id === role.role_id ? 'selected' : '' %>><%= role.role_name %></option><% } %></select></label>
+    <% if (person.staff_id === staff.staff_id) { %><input type="hidden" name="role" value="<%= person.role_id %>"><% } %>
+    <div class="align-end"><button class="button primary">Save staff changes</button></div>
+  </form>
+</details><% } %>
+</section>

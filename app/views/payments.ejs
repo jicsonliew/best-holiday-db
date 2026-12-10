@@ -1,0 +1,15 @@
+<div class="page-heading"><div><h1>Payments</h1><p>Find receipts and open the associated booking to record or reconcile a payment.</p></div><a class="button secondary" href="/bookings">Find a booking</a></div>
+<section class="panel">
+  <form method="get" action="/payments" class="inline-form search-form table-filter">
+    <label>Find payment<input name="q" type="search" maxlength="120" value="<%= term || '' %>" placeholder="Receipt, booking or customer"></label>
+    <button class="button primary">Search</button>
+  </form>
+  <% if (payments.length) { %><div class="table-scroll"><table><thead><tr>
+    <th scope="col">Receipt</th><th scope="col">Booking</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Status</th><th class="number" scope="col">Amount</th>
+  </tr></thead><tbody>
+    <% for (const payment of payments) { %><tr><td><strong><%= payment.receipt_number || 'No receipt' %></strong><small class="cell-note"><%= label(payment.payment_method) %></small></td>
+      <td><a class="row-link" href="/bookings/<%= payment.booking_id %>#payments">#<%= payment.booking_id %></a><small class="cell-note"><%= payment.customer_name %></small></td>
+      <td><%= dateLabel(payment.paid_on) %></td><td><%= label(payment.payment_type) %></td><td><span class="status <%= payment.payment_status.toLowerCase() %>"><%= label(payment.payment_status) %></span></td>
+      <td class="number"><%= money(payment.payment_amount) %></td></tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No payments match this search.</p><% } %>
+</section>

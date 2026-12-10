@@ -1,0 +1,26 @@
+<div class="page-heading"><div><h1>Reports</h1><p>Review live capacity, customer balances and cancellation outcomes from Oracle.</p></div></div>
+<section class="panel">
+  <div class="panel-heading"><h2>Departure occupancy</h2></div>
+  <% if (departures.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Departure</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="number">Held</th><th scope="col" class="number">Confirmed</th><th scope="col" class="number">Available</th></tr></thead><tbody>
+      <% for (const row of departures) { %><tr><td><strong><%= row.package_name %></strong><small class="cell-note">#<%= row.departure_id %></small></td><td><%= row.departure_on %></td><td><span class="status <%= row.departure_status.toLowerCase() %>"><%= label(row.departure_status) %></span></td><td class="number"><%= row.reserved_seats %></td><td class="number"><%= row.confirmed_passengers %></td><td class="number"><%= row.remaining_seats %></td></tr><% } %>
+    </tbody></table></div><% } else { %><p class="empty">No departures.</p><% } %>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Outstanding balances with a confirmed deposit</h2></div>
+  <% if (balances.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Booking</th><th scope="col" class="number">Passengers</th><th scope="col" class="number">First deposit</th><th scope="col" class="number">Confirmed paid</th><th scope="col" class="number">Outstanding</th></tr></thead><tbody>
+      <% for (const row of balances) { %><tr><td><a class="row-link" href="/bookings/<%= row.booking_id %>">#<%= row.booking_id %></a></td><td class="number"><%= row.passenger_count %></td><td class="number"><%= money(row.first_deposit) %></td><td class="number"><%= money(row.confirmed_paid) %></td><td class="number"><%= money(row.outstanding_balance) %></td></tr><% } %>
+    </tbody></table></div><% } else { %><p class="empty">No bookings have both a confirmed deposit and an outstanding balance.</p><% } %>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Cancellation and refund summary</h2></div>
+  <% if (cancelled.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Booking</th><th scope="col">Cancelled on</th><th scope="col" class="number">Charge</th><th scope="col" class="number">Refundable</th><th scope="col" class="number">Actual refund</th><th scope="col">Letter</th></tr></thead><tbody>
+      <% for (const row of cancelled) { %><tr><td><a class="row-link" href="/bookings/<%= row.booking_id %>/operations#cancellation">#<%= row.booking_id %></a></td><td><%= row.cancelled_on %></td><td class="number"><%= money(row.cancellation_charge) %></td><td class="number"><%= money(row.refundable_amount) %></td><td class="number"><%= money(row.refund_amount) %></td><td><%= row.refund_letter_no || '—' %></td></tr><% } %>
+    </tbody></table></div><% } else { %><p class="empty">No cancellations recorded.</p><% } %>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Travel document readiness</h2></div>
+  <% if (readiness.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Booking</th><th scope="col" class="number">Passengers</th><th scope="col" class="number">Verified policies</th><th scope="col">Ready</th></tr></thead><tbody>
+      <% for (const row of readiness) { %><tr><td><a class="row-link" href="/bookings/<%= row.booking_id %>/operations#insurance">#<%= row.booking_id %></a></td><td class="number"><%= row.passenger_count %></td><td class="number"><%= row.verified_count %></td><td><%= row.documents_ready === 'Y' ? 'Yes' : 'Pending' %></td></tr><% } %>
+    </tbody></table></div><% } else { %><p class="empty">No bookings to check.</p><% } %>
+</section>
+<%- include('decisions') %>

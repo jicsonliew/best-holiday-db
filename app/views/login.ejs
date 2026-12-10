@@ -1,0 +1,18 @@
+<div class="login-shell">
+  <div class="login-cover">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">BH</span><span>Best Holiday<small>Staff workspace</small></span></div>
+    <p class="login-intro">Travel operations</p>
+    <div class="login-db">Local Oracle database <strong>FREEPDB1</strong></div>
+  </div>
+  <section class="login-form">
+    <h1>Staff sign in</h1>
+    <p class="muted">Use your individual staff account.</p>
+    <% if (loginError) { %><p class="error-note" role="alert"><%= loginError %></p><% } %>
+    <form method="post" action="/login" class="fields">
+      <%- include('csrf') %>
+      <label>Username<input name="username" autocomplete="username" required maxlength="80" autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+      <button class="button primary">Sign in</button>
+    </form>
+  </section>
+</div>

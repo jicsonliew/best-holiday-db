@@ -1,0 +1,25 @@
+<div class="page-heading"><div><a class="back-link" href="/customers">Customers</a><h1><%= customer.customer_name %></h1><p>Customer #<%= customer.customer_id %></p></div><a class="button primary" href="/bookings/new?lead=<%= customer.customer_id %>">Start booking</a></div>
+<section class="panel">
+  <div class="panel-heading"><h2>Booking history</h2></div>
+  <% if (bookings.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Booking</th><th scope="col">Trip</th><th scope="col">Customer role</th><th scope="col">Status</th><th scope="col" class="number">Balance</th></tr></thead><tbody>
+    <% for (const booking of bookings) { %><tr>
+      <td><a class="row-link" href="/bookings/<%= booking.booking_id %>">#<%= booking.booking_id %></a></td>
+      <td><%= booking.package_name %><small class="cell-note"><%= dateLabel(booking.departure_on) %></small></td>
+      <td><%= booking.customer_id === customer.customer_id ? 'Lead customer' : 'Passenger' %></td>
+      <td><span class="status <%= booking.booking_status.toLowerCase() %>"><%= label(booking.booking_status) %></span></td>
+      <td class="number"><%= money(booking.outstanding_balance) %></td>
+    </tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">This customer has no booking history.</p><% } %>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Customer details</h2></div>
+  <form method="post" action="/customers/<%= customer.customer_id %>" class="fields padded form-grid">
+    <%- include('csrf') %>
+    <label>Full name<input name="name" value="<%= customer.customer_name %>" required maxlength="120"></label>
+    <label>Phone number <small>Optional</small><input name="phone" value="<%= customer.phone_number || '' %>" maxlength="30"></label>
+    <label>Passport number<input name="passport" value="<%= customer.passport_number %>" required maxlength="30"></label>
+    <label>Passport expiry<input type="date" name="expiry" value="<%= expiry %>" required></label>
+    <label>IC number <small>Optional</small><input name="ic" value="<%= customer.ic_number || '' %>" maxlength="30"></label>
+    <div class="align-end"><button class="button primary">Update customer</button></div>
+  </form>
+</section>

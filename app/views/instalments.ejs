@@ -1,0 +1,13 @@
+<div class="page-heading"><div><h1>Instalment review</h1><p>Open a booking when a customer asks for a monthly payment plan.</p></div><a class="button secondary" href="/bookings">Find a booking</a></div>
+<section class="panel">
+  <div class="panel-heading"><h2>Eligible bookings</h2></div>
+  <p class="padded muted">Oracle stores approved terms. Confirm the customer requested a plan before opening a booking for approval.</p>
+  <% if (eligible.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Booking</th><th scope="col">Customer</th><th scope="col">Package</th><th class="number" scope="col">Balance</th><th scope="col">Action</th></tr></thead><tbody>
+    <% for (const booking of eligible) { %><tr><td>#<%= booking.booking_id %></td><td><%= booking.customer_name %></td><td><%= booking.package_name %></td><td class="number"><%= money(booking.outstanding_balance) %></td><td><a class="row-link" href="/bookings/<%= booking.booking_id %>#instalments">Review booking #<%= booking.booking_id %></a></td></tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No upcoming bookings are eligible for a plan.</p><% } %>
+</section>
+<section class="panel"><div class="panel-heading"><h2>Approved plans</h2></div>
+  <% if (approved.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Booking</th><th scope="col">Approved by</th><th scope="col">First due</th><th scope="col">Instalments</th><th class="number" scope="col">Agreed amount</th></tr></thead><tbody>
+    <% for (const item of approved) { %><tr><td><a class="row-link" href="/bookings/<%= item.booking_id %>#instalments">#<%= item.booking_id %></a></td><td><%= item.approved_by %></td><td><%= dateLabel(item.first_due) %></td><td><%= item.number_of_instalments %></td><td class="number"><%= money(item.agreed_plan_amount) %></td></tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No approved plans yet.</p><% } %>
+</section>

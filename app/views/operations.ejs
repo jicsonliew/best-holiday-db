@@ -1,0 +1,114 @@
+<% const active = handoff.active; const bookedToday = today < booking.booked_on ? booking.booked_on : today; %>
+<div class="split">
+  <section class="panel" id="invoice">
+    <div class="panel-heading"><h2>Invoice</h2></div>
+    <% if (booking.invoice_no) { %><div class="padded fields"><p>Issued total <strong><%= money(booking.invoice_total) %></strong></p>
+       <% if (grant(staff, ['SALES','ACCOUNTS','MANAGER'])) { %><a class="button secondary fit" href="/bookings/<%= booking.booking_id %>/invoice">Open invoice <%= booking.invoice_no %></a><% } %>
+    </div><% } else if (booking.booking_status === 'CONFIRMED' && grant(staff, ['SALES','ACCOUNTS','MANAGER'])) { %>
+      <form method="post" action="/bookings/<%= booking.booking_id %>/issue-invoice" class="fields padded form-grid" data-testid="issue-invoice" data-confirm="Issue the invoice for <%= money(booking.booked_amount) %>? Oracle will fix this total at issuance.">
+        <%- include('csrf') %>
+        <label>Invoice number<input name="reference" required maxlength="40"></label>
+        <label>Issue date<input type="date" name="issuedOn" required value="<%= bookedToday %>"></label>
+        <label>Terms version<input name="terms" required maxlength="40"></label>
+        <div class="align-end"><button class="button primary">Issue invoice</button></div>
+      </form>
+    <% } else { %><p class="empty">No invoice issued.</p><% } %>
+  </section>
+  <section class="panel" id="instalments">
+    <div class="panel-heading"><h2>Instalment plan</h2></div>
+    <% if (plan) { %><dl class="facts padded">
+      <div><dt>Approved by</dt><dd><%= plan.approved_by %></dd></div>
+      <div><dt>First monthly due date</dt><dd><%= plan.first_due %></dd></div>
+      <div><dt>Instalments</dt><dd><%= plan.number_of_instalments %></dd></div>
+      <div><dt>Approved amount</dt><dd><%= money(plan.agreed_plan_amount) %></dd></div>
+    </dl><% } else if (handoff.planReview && grant(staff, ['MANAGER'])) { %>
+      <form method="post" action="/bookings/<%= booking.booking_id %>/plan" class="fields padded form-grid" data-testid="approve-plan" data-confirm="Approve the entered monthly instalment terms for this booking? Confirm that the customer requested the arrangement.">
+        <%- include('csrf') %>
+        <label>Approval date<input type="date" name="approvedOn" value="<%= bookedToday %>" required></label>
+        <label>First monthly due date<input type="date" name="firstDue" required></label>
+        <label>Number of instalments<input type="number" name="instalments" min="1" max="9999" required></label>
+        <label>Plan amount (MYR)<input type="number" name="amount" min="0.01" step="0.01" required></label>
+        <div><button class="button primary">Approve plan</button></div>
+      </form>
+    <% } else { %><p class="empty">No manager-approved plan.</p><% } %>
+  </section>
+</div>
+<% const pending = handoff.pending; %>
+<% if (pending.length && grant(staff, ['ACCOUNTS','MANAGER'])) { %>
+<section class="panel" id="pending-receipts">
+  <div class="panel-heading"><h2>Pending receipts</h2></div>
+  <% for (const payment of pending) { %><form class="fields padded form-grid subsection" method="post" action="/bookings/<%= booking.booking_id %>/payments/<%= payment.payment_id %>/resolve">
+    <%- include('csrf') %>
+    <p class="span-two">Payment #<%= payment.payment_id %> · <%= label(payment.payment_type) %> · <strong><%= money(payment.payment_amount) %></strong></p>
+    <label>Outcome<select name="status"><option value="CONFIRMED">Confirmed</option><option value="FAILED">Failed</option><option value="VOID">Void</option></select></label>
+    <label>Receipt number<input name="receipt" maxlength="40" value="<%= payment.receipt_number || '' %>"></label>
+    <div><button class="button primary">Resolve payment</button></div>
+  </form><% } %>
+</section>
+<% } %>
+<section class="panel" id="insurance">
+  <div class="panel-heading"><h2>Passenger insurance</h2><strong data-testid="documents-ready"><%= readiness?.documents_ready === 'Y' ? 'Documents ready' : 'Documents awaiting clearance' %></strong></div>
+  <div class="table-scroll booking-table"><table role="table"><thead><tr role="row"><th scope="col">Passenger</th><th scope="col">Policy number</th><th scope="col">Verification</th><th scope="col">Action</th></tr></thead><tbody>
+    <% for (const passenger of passengers) { %><tr role="row"><td role="cell" data-label="Traveller"><strong><%= passenger.customer_name %></strong><small class="cell-note">Customer #<%= passenger.customer_id %></small>
+      <% const covered = family.filter((person) => person.customer_id === passenger.customer_id); %>
+      <% if (covered.length) { %><ul class="family-list"><% for (const person of covered) { %><li><strong><%= person.member_name %></strong><small class="cell-note"><%= [person.relationship, person.passport_number].filter(Boolean).join(' · ') %></small></li><% } %></ul><% } %>
+      </td><td role="cell" data-label="Policy number"><%= passenger.policy_no || '—' %></td>
+      <td role="cell" data-label="Verification"><%= passenger.insurance_verified === 'Y' ? 'Verified' : passenger.policy_no ? 'Pending' : 'Missing' %></td>
+      <td role="cell" data-label="Action">
+      <% if (active && grant(staff, ['OPERATIONS','MANAGER']) && !passenger.policy_no) { %>
+        <form method="post" class="inline-form" action="/bookings/<%= booking.booking_id %>/insurance">
+          <%- include('csrf') %><input type="hidden" name="customer" value="<%= passenger.customer_id %>">
+          <label>Policy number<input name="policy" maxlength="40" required></label><button class="button secondary small">Link policy</button>
+        </form>
+      <% } else if (active && grant(staff, ['OPERATIONS','MANAGER']) && passenger.insurance_verified === 'N') { %>
+        <details class="insurance-family">
+          <summary>Add covered family member</summary>
+          <form method="post" class="fields subsection" action="/bookings/<%= booking.booking_id %>/insurance/family">
+            <%- include('csrf') %><input type="hidden" name="customer" value="<%= passenger.customer_id %>">
+            <label>Family member name<input name="name" maxlength="120" required></label>
+            <label>Relationship <small>Optional</small><input name="relationship" maxlength="60"></label>
+            <label>Family passport <small>Optional</small><input name="passport" maxlength="30"></label>
+            <button class="button secondary small">Add family member</button>
+          </form>
+        </details>
+        <form method="post" action="/bookings/<%= booking.booking_id %>/insurance/verify">
+          <%- include('csrf') %><input type="hidden" name="customer" value="<%= passenger.customer_id %>">
+          <button class="button secondary small">Verify policy</button>
+        </form>
+      <% } else { %>—<% } %>
+      </td></tr>
+    <% } %>
+  </tbody></table></div>
+</section>
+<section class="panel" id="cancellation">
+  <div class="panel-heading"><h2>Cancellation and refund</h2></div>
+  <% if (cancellation) { %>
+    <dl class="facts financial-facts padded">
+      <div><dt>Assessed charge</dt><dd data-testid="assessed-charge"><%= money(cancellation.cancellation_charge) %></dd></div>
+      <div><dt>Refundable amount</dt><dd data-testid="refundable-amount"><%= money(cancellation.refundable_amount) %></dd></div>
+      <div><dt>Actual refund</dt><dd data-testid="actual-refund"><%= money(cancellation.refund_amount) %></dd></div>
+      <div><dt>Remaining refundable</dt><dd><%= money(cancellation.remaining_refundable_amount) %></dd></div>
+      <div><dt>Cancellation date</dt><dd><%= cancellation.cancelled_on %></dd></div>
+      <div><dt>Refund letter</dt><dd><%= cancellation.refund_letter_no || '—' %></dd></div>
+    </dl>
+    <% if (!cancellation.refund_id && grant(staff, ['ACCOUNTS','MANAGER'])) { %>
+      <form class="fields padded form-grid subsection" method="post" action="/bookings/<%= booking.booking_id %>/refund" id="refund-form" data-testid="record-refund" data-confirm="Record the amount actually disbursed and its refund letter? Review the amount before confirming."
+        data-confirm-amount="amount">
+        <%- include('csrf') %>
+        <label>Actual amount (MYR)<input name="amount" type="number" min="0" step="0.01" required></label>
+        <label>Refund date<input name="refundedOn" type="date" value="<%= today < cancellation.cancelled_on ? cancellation.cancelled_on : today %>" required></label>
+        <label>Refund letter number<input name="letter" maxlength="40" required></label>
+        <div class="align-end"><button class="button primary">Record refund</button></div>
+      </form>
+    <% } else if (cancellation.refund_id && cancellation.remaining_refundable_amount > 0) { %>
+      <p class="padded subsection muted">A disbursement and letter are already recorded. Accounts should review the remaining refundable amount with the group.</p>
+    <% } %>
+  <% } else if (active && grant(staff, ['ACCOUNTS','MANAGER'])) { %>
+    <form class="fields padded form-grid" method="post" action="/bookings/<%= booking.booking_id %>/cancel" data-testid="cancel-booking" data-confirm="Cancel this booking and release its reserved seats? Oracle will assess the charge and refundable amount.">
+      <%- include('csrf') %>
+      <label>Cancellation date<input name="cancelledOn" type="date" value="<%= bookedToday %>" required></label>
+      <label>Reason <small>Optional</small><input name="reason" maxlength="300"></label>
+      <div><button class="button danger">Assess and cancel booking</button></div>
+    </form>
+  <% } else { %><p class="empty">No cancellation assessment.</p><% } %>
+</section>

@@ -1,0 +1,27 @@
+{
+  "name": "best-holiday-staff",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.mjs",
+    "dev": "node --watch --env-file=.env src/server.mjs",
+    "demo:staff": "node scripts/setup-demo-staff.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:finance": "node tests/finance-browser.mjs",
+    "test:maintenance": "node tests/maintenance-browser.mjs",
+    "test:acceptance": "node tests/acceptance-browser.mjs"
+  },
+  "dependencies": {
+    "ejs": "7.0.2",
+    "express": "5.3.0",
+    "express-session": "1.19.0",
+    "oracledb": "26.0.0"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

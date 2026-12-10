@@ -1,0 +1,30 @@
+<div class="page-heading">
+  <div><a class="back-link" href="/bookings/<%= invoice.booking_id %>#invoice">Back to booking #<%= invoice.booking_id %></a><h1>Invoice <%= invoice.invoice_no %></h1><p><%= invoice.package_name %></p></div>
+  <button type="button" class="button secondary" data-print>Print invoice</button>
+</div>
+<section class="panel">
+  <div class="panel-heading"><h2>Invoice details</h2><strong><%= money(invoice.invoice_total) %></strong></div>
+  <dl class="facts financial-facts padded">
+    <div><dt>Customer</dt><dd><%= invoice.customer_name %></dd></div>
+    <div><dt>Passport</dt><dd><%= invoice.passport_number %></dd></div>
+    <div><dt>Passport expiry</dt><dd><%= invoice.passport_expires %></dd></div>
+    <div><dt>Issue date</dt><dd><%= invoice.issued_on %></dd></div>
+    <div><dt>Departure</dt><dd><%= invoice.departure_on %></dd></div>
+    <div><dt>Return</dt><dd><%= invoice.return_on %></dd></div>
+    <div><dt>Terms version</dt><dd><%= invoice.terms_version %></dd></div>
+    <div><dt>Confirmed paid</dt><dd><%= money(invoice.confirmed_paid) %></dd></div>
+    <div><dt>Outstanding</dt><dd><%= money(invoice.outstanding_balance) %></dd></div>
+  </dl>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Flight legs</h2></div>
+  <% if (flights.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Leg</th><th scope="col">Flight</th><th scope="col">Departs</th><th scope="col">Arrives</th></tr></thead><tbody>
+    <% for (const flight of flights) { %><tr><td><%= label(flight.flight_leg) %></td><td><%= flight.flight_no %></td><td><%= flight.depart_at %></td><td><%= flight.arrive_at %></td></tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No flight legs are recorded for this departure.</p><% } %>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Confirmed receipt lines</h2></div>
+  <% if (receipts.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col" class="number">Amount</th></tr></thead><tbody>
+    <% for (const row of receipts) { %><tr><td><%= row.receipt_number %></td><td><%= row.paid_on %></td><td><%= label(row.payment_type) %></td><td class="number"><%= money(row.payment_amount) %></td></tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No confirmed receipt lines.</p><% } %>
+</section>

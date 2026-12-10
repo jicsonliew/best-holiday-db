@@ -1,0 +1,9 @@
+<form method="post" action="/departures/<%= departure.departure_id %>/flights<%= flight ? '/' + flight.flight_id : '' %>" class="fields form-grid">
+  <%- include('csrf') %>
+  <label>Flight number<input name="reference" maxlength="16" value="<%= flight?.flight_no || '' %>" required></label>
+  <label>Flight leg<select name="leg"><option value="OUTBOUND">Outbound</option><option value="RETURN" <%= flight?.flight_leg === 'RETURN' ? 'selected' : '' %>>Return</option></select></label>
+  <label>Local departure time<input name="leaves" value="<%= flight?.depart_at || '' %>" placeholder="YYYY-MM-DD HH:MM +08:00" maxlength="23" required></label>
+  <label>Local arrival time<input name="arrives" value="<%= flight?.arrive_at || '' %>" placeholder="YYYY-MM-DD HH:MM +08:00" maxlength="23" required></label>
+  <p class="span-two muted">Enter each local time with its UTC offset, for example 2031-12-01 09:00 +08:00.</p>
+  <div><button class="button secondary"><%= flight ? 'Save flight changes' : 'Save flight leg' %></button></div>
+</form>

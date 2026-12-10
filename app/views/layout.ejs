@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Best Holiday</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="<%= typeof staff !== 'undefined' && staff ? 'workspace' : 'guest' %>">
+<% if (typeof staff !== 'undefined' && staff) { %>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="/bookings"><span class="brand-mark" aria-hidden="true">BH</span><span>Best Holiday<small>Staff workspace</small></span></a>
+    <nav aria-label="Primary">
+      <a href="/bookings" <%- currentPath.startsWith('/bookings') ? 'aria-current="page"' : '' %>>Booking desk</a>
+      <% if (grant(staff, ['SALES','MANAGER'])) { %><a href="/customers" <%- currentPath.startsWith('/customers') ? 'aria-current="page"' : '' %>>Customers</a><% } %>
+      <a href="/departures" <%- currentPath.startsWith('/departures') ? 'aria-current="page"' : '' %>>Departures</a>
+      <a href="/tours" <%- currentPath === '/tours' ? 'aria-current="page"' : '' %>>Tour packages</a>
+      <% if (grant(staff, ['SALES','ACCOUNTS','MANAGER'])) { %><a href="/payments" <%- currentPath === '/payments' ? 'aria-current="page"' : '' %>>Payments</a><% } %>
+      <% if (grant(staff, ['MANAGER'])) { %>
+        <a href="/instalments" <%- currentPath === '/instalments' ? 'aria-current="page"' : '' %>>Instalment review</a>
+        <a href="/audit" <%- currentPath === '/audit' ? 'aria-current="page"' : '' %>>Audit history</a>
+        <a href="/staff" <%- currentPath === '/staff' ? 'aria-current="page"' : '' %>>Staff directory</a>
+      <% } %>
+      <a href="/reports" <%- currentPath.startsWith('/reports') ? 'aria-current="page"' : '' %>>Reports</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="db-label">Oracle · FREEPDB1</span>
+      <form method="post" action="/logout">
+        <%- include('csrf') %>
+        <button type="submit" class="quiet-light">Sign out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <header class="topbar"><span>Travel operations</span><div class="user"><span class="avatar"><%= staff.staff_name.split(' ').map((part) => part[0]).slice(0, 2).join('') %></span><div><strong><%= staff.staff_name %></strong><small><%= label(staff.access_level) %></small></div></div></header>
+    <div class="page">
+      <% if (notice) { %><div class="notice" role="status"><%= notice %></div><% } %>
+      <%- include(view) %>
+    </div>
+  </main>
+  <dialog class="review-dialog" id="action-confirmation" aria-labelledby="confirmation-title">
+    <h2 id="confirmation-title">Confirm action</h2>
+    <p data-confirmation-message></p>
+    <form method="dialog" class="form-actions">
+      <button class="button secondary" value="edit" autofocus>Go back</button>
+      <button class="button danger" value="confirm">Confirm action</button>
+    </form>
+  </dialog>
+<% } else { %>
+  <main class="guest-main"><%- include(view) %></main>
+<% } %>
+</body>
+</html>

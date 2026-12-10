@@ -1,0 +1,15 @@
+<div class="page-heading"><div><h1>Audit history</h1><p>Review the 100 most recent changes, with timestamps in Malaysia time.</p></div></div>
+<section class="panel">
+  <form method="get" action="/audit" class="inline-form search-form table-filter">
+    <label>Find changes<input name="q" type="search" maxlength="128" value="<%= term || '' %>" placeholder="Staff name, record ID or table"></label>
+    <button class="button primary">Search</button>
+  </form>
+  <% if (history.length) { %><div class="table-scroll"><table><thead><tr>
+    <th scope="col">Time</th><th scope="col">Staff</th><th scope="col">Record</th><th scope="col">Change</th><th scope="col">Previous</th><th scope="col">New</th>
+  </tr></thead><tbody>
+    <% for (const entry of history) { %><tr><td><%= entry.occurred_at %></td><td><%= entry.staff_name %></td>
+      <td><strong><%= label(entry.table_name) %></strong><small class="cell-note">#<%= entry.record_id %></small></td>
+      <td><%= label(entry.action_type) %><small class="cell-note"><%= label(entry.column_name) %></small></td>
+      <td class="audit-value"><%= entry.old_value ?? '—' %></td><td class="audit-value"><%= entry.new_value ?? '—' %></td></tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No audit entries match this search.</p><% } %>
+</section>

@@ -1,0 +1,13 @@
+<div class="customer-picker" data-customer-picker>
+  <div class="search-control">
+    <label>Find <%= caption.toLowerCase() %><input type="search" maxlength="120" placeholder="Name, passport or ID" data-customer-term></label>
+    <button type="button" class="button secondary small" data-find-customer>Find</button>
+  </div>
+  <label><%= caption %>
+    <select name="<%= field %>" required data-customer-results>
+      <% if (customer) { %><option value="<%= customer.customer_id %>"><%= customer.customer_name %> · #<%= customer.customer_id %></option><% } %>
+      <% if (!customer) { %><option value="">Search for a customer</option><% } %>
+    </select>
+  </label>
+  <p class="picker-status" aria-live="polite" data-customer-status></p>
+</div>

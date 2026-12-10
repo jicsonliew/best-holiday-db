@@ -1,0 +1,16 @@
+<% const mayEdit = grant(staff, ['SALES','OPERATIONS','MANAGER']); %>
+<div class="page-heading"><div><h1>Tour packages</h1><p>Look up itineraries and inclusions for customer enquiries.</p></div><% if (mayEdit) { %><a class="button primary" href="#new-package">New package</a><% } %></div>
+<form method="get" action="/tours" class="inline-form table-filter panel padded">
+  <label>Find package<input name="q" type="search" maxlength="120" value="<%= term || '' %>" placeholder="Package or destination"></label>
+  <button class="button secondary">Search</button>
+</form>
+<% if (!packages.length) { %><p class="panel empty">No packages match this search.</p><% } %>
+<% for (const tour of packages) { %><section class="panel" id="package-<%= tour.package_id %>">
+  <div class="panel-heading"><div><h2><%= tour.package_name %></h2><p class="muted"><%= tour.destination %></p></div><a class="row-link" href="/departures?package=<%= tour.package_id %>">View departures</a></div>
+  <dl class="facts padded"><div><dt>Hotel</dt><dd><%= tour.hotel_name || 'To be arranged' %></dd></div><div><dt>Meals</dt><dd><%= tour.meals_included || 'To be arranged' %></dd></div>
+    <div><dt>Air ticket</dt><dd><%= tour.air_ticket_included === 'Y' ? 'Included' : 'Separate' %></dd></div><div><dt>Admission tickets</dt><dd><%= tour.admission_included === 'Y' ? 'Included' : 'Separate' %></dd></div>
+  </dl>
+  <div class="padded subsection"><h3>Itinerary</h3><p class="preserve-lines"><%= tour.itinerary || 'No itinerary recorded.' %></p></div>
+  <% if (mayEdit) { %><details class="padded subsection"><summary>Edit package</summary><div class="subsection"><%- include('tour-form', { tour }) %></div></details><% } %>
+</section><% } %>
+<% if (mayEdit) { %><section class="panel" id="new-package"><div class="panel-heading"><h2>New package</h2></div><div class="padded"><%- include('tour-form', { tour: null }) %></div></section><% } %>

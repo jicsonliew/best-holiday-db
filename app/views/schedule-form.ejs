@@ -1,0 +1,9 @@
+<form method="post" action="/departures<%= departure ? '/' + departure.departure_id : '' %>/schedule" class="fields form-grid">
+  <%- include('csrf') %>
+  <% if (!departure) { %><label>Tour package<select name="package" required><option value="">Choose a package</option><% for (const tour of packages) { %><option value="<%= tour.package_id %>"><%= tour.package_name %></option><% } %></select></label><% } %>
+  <label>Departure date<input type="date" name="leaves" value="<%= departure?.departure_on ?? '' %>" required></label>
+  <label>Return date<input type="date" name="returns" value="<%= departure?.return_on ?? '' %>" required></label>
+  <label>Maximum seats<input type="number" name="capacity" min="<%= departure?.minimum_group_size ?? 10 %>" max="9999" value="<%= departure?.maximum_capacity ?? 24 %>" required></label>
+  <% if (!departure) { %><label>Initial price (MYR)<input name="price" type="number" min="0.01" step="0.01" required></label><% } %>
+  <div class="align-end"><button class="button primary"><%= departure ? 'Save schedule changes' : 'Schedule departure' %></button></div>
+</form>

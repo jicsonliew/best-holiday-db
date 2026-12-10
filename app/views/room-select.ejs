@@ -1,0 +1,3 @@
+<label>Room type<select name="room" required><option value="">Choose a room</option>
+  <% for (const room of rooms) { %><option value="<%= room.room_type_id %>" data-charge="<%= room.extra_charge %>" data-room="<%= room.room_type_name %>"><%= room.room_type_name %><%= room.extra_charge ? ' +' + money(room.extra_charge) : '' %></option><% } %>
+</select></label>

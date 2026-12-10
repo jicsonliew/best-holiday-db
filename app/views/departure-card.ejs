@@ -1,0 +1,16 @@
+<article class="departure-card">
+  <div class="departure-card-top">
+    <time datetime="<%= item.departure_on %>"><%= dateLabel(item.departure_on) %></time>
+    <span class="status <%= item.departure_status.toLowerCase() %>"><%= label(item.departure_status) %></span>
+  </div>
+  <h3><%= item.package_name %></h3>
+  <p class="muted"><%= item.destination || ('Departure #' + item.departure_id) %></p>
+  <div class="seat-line"><strong><%= item.remaining_seats ? item.remaining_seats + ' seats left' : 'Full' %></strong><span><%= item.reserved_seats %> / <%= item.maximum_capacity %> reserved</span></div>
+  <meter min="0" max="<%= item.maximum_capacity %>" value="<%= item.reserved_seats %>" aria-label="Reserved seats"></meter>
+  <div class="departure-card-actions">
+    <a class="row-link" href="/departures#departure-<%= item.departure_id %>">Trip details</a>
+    <% if (grant(staff, ['SALES','MANAGER']) && ['OPEN','CONFIRMED'].includes(item.departure_status) && item.remaining_seats > 0) { %>
+      <a class="button secondary small" href="/bookings/new?departure=<%= item.departure_id %>">Book seats</a>
+    <% } %>
+  </div>
+</article>

@@ -1,0 +1,58 @@
+<% const manager = grant(staff, ['MANAGER']); const sales = grant(staff, ['SALES','MANAGER']); %>
+<div class="page-heading"><div><h1>Departures</h1><p>Review trip dates, flight legs, prices and available seats.</p></div><% if (manager) { %><a class="button primary" href="#new-departure">New departure</a><% } %></div>
+<form class="inline-form panel padded table-filter" method="get" action="/departures">
+  <label>Find departure<input type="search" name="q" value="<%= term || '' %>" placeholder="Package, destination, date or ID" maxlength="120"></label>
+  <% if (packageId) { %><input type="hidden" name="package" value="<%= packageId %>"><% } %>
+  <button class="button secondary">Search</button><% if (term || packageId) { %><a class="row-link" href="/departures">Clear</a><% } %>
+</form>
+<% if (departures.length) { %>
+<section class="panel">
+  <div class="panel-heading"><h2>Schedules and availability</h2><span class="muted"><%= departures.length %> departures</span></div>
+  <div class="padded">
+    <% for (const departure of departures) { const active = ['OPEN','CONFIRMED'].includes(departure.departure_status); const legs = flights.filter((leg) => leg.departure_id === departure.departure_id); %>
+      <details class="group-row trip-row" id="departure-<%= departure.departure_id %>" <%= updated === departure.departure_id ? 'open' : '' %>>
+        <summary><span>#<%= departure.departure_id %> · <%= departure.package_name %> · <%= departure.departure_on %></span><span class="trip-summary-label"><%= dateLabel(departure.departure_on) %> · <%= departure.remaining_seats ? departure.remaining_seats + ' seats left' : 'Full' %></span></summary>
+        <dl class="facts subsection padded financial-facts">
+          <div><dt>Status</dt><dd><span class="status <%= departure.departure_status.toLowerCase() %>"><%= label(departure.departure_status) %></span></dd></div>
+          <div><dt>Returns</dt><dd><%= dateLabel(departure.return_on) %></dd></div>
+          <div><dt>Departure price</dt><dd><%= money(departure.package_price) %></dd></div>
+          <div><dt>Reserved seats</dt><dd><%= departure.reserved_seats %> / <%= departure.maximum_capacity %></dd></div>
+          <div><dt>Confirmed passengers</dt><dd><%= departure.confirmed_passengers %> / <%= departure.minimum_group_size %> minimum</dd></div>
+          <div><dt>Tour leader</dt><dd><%= departure.tour_leader_id ? 'Assigned' : departure.leader_required === 'Y' ? 'Assignment required' : 'Needed at ' + departure.tour_leader_min_size + ' confirmed' %></dd></div>
+        </dl>
+        <div class="padded subsection trip-links"><a class="row-link" href="/tours#package-<%= departure.package_id %>">Package and itinerary</a>
+          <% if (sales && active && departure.remaining_seats > 0) { %><a class="button primary small" href="/bookings/new?departure=<%= departure.departure_id %>">Book seats</a><% } %>
+        </div>
+        <div class="padded subsection"><h3>Flight legs</h3><% if (legs.length) { %><ul class="leg-list"><% for (const leg of legs) { %>
+          <li><strong><%= label(leg.flight_leg) %> · <%= leg.flight_no %></strong><span><%= leg.depart_at %> to <%= leg.arrive_at %></span>
+            <% if (canManageGroups && active) { %><details><summary>Edit <%= leg.flight_no %></summary><div class="subsection"><%- include('flight-form', { flight: leg, departure }) %></div></details><% } %>
+          </li>
+        <% } %></ul><% } else { %><p class="muted">No shared flight legs recorded.</p><% } %>
+          <% if (canManageGroups && active) { %><details class="subsection"><summary>Add flight leg</summary><div class="subsection"><%- include('flight-form', { flight: null, departure }) %></div></details><% } %>
+        </div>
+        <% if (canManageGroups && active) { %>
+          <details class="padded subsection"><summary>Edit schedule or capacity</summary>
+            <p class="muted">Date changes are available before bookings or flight legs exist.</p>
+            <div class="subsection"><%- include('schedule-form', { departure }) %></div>
+          </details>
+          <div class="split subsection group-forms padded">
+            <form method="post" action="/departures/<%= departure.departure_id %>/confirm" class="fields">
+              <%- include('csrf') %>
+              <label>Tour leader<select name="leader"><option value="">Keep current assignment</option>
+                <% for (const person of leaders) { %><option value="<%= person.staff_id %>"><%= person.staff_name %></option><% } %>
+              </select></label>
+              <button class="button primary">Confirm departure</button>
+            </form>
+            <% if (manager) { %><form method="post" action="/departures/<%= departure.departure_id %>/price" class="fields">
+              <%- include('csrf') %>
+              <label>New departure price (MYR)<input name="price" type="number" min="0.01" step="0.01" required></label>
+              <button class="button secondary">Update price</button>
+            </form><% } %>
+          </div>
+        <% } %>
+      </details>
+    <% } %>
+  </div>
+</section>
+<% } else { %><p class="panel empty">No departures match this search.</p><% } %>
+<% if (manager) { %><section class="panel" id="new-departure"><div class="panel-heading"><h2>Schedule a departure</h2></div><div class="padded"><%- include('schedule-form', { departure: null }) %></div></section><% } %>

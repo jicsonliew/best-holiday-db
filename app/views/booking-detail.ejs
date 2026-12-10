@@ -1,0 +1,83 @@
+<div class="page-heading booking-heading">
+  <div>
+    <a class="back-link" href="/bookings">Booking desk</a>
+    <h1>Booking #<%= booking.booking_id %></h1>
+    <p><strong><%= booking.customer_name %></strong> · <%= booking.package_name %> · <%= dateLabel(booking.departure_on) %></p>
+  </div>
+  <div class="booking-states">
+    <div>Booking <span class="status <%= booking.booking_status.toLowerCase() %>" data-testid="booking-status"><%= label(booking.booking_status) %></span></div>
+    <div><a href="<%= handoff.trip %>">Departure</a> <span class="status <%= booking.departure_status.toLowerCase() %>"><%= label(booking.departure_status) %></span></div>
+  </div>
+</div>
+<div class="metrics booking-metrics">
+  <div class="metric"><span><%= booking.invoice_no ? 'Issued invoice total' : 'Agreed tour total' %></span><strong><%= money(booking.invoice_total ?? booking.booked_amount) %></strong><span class="metric-note"><%= booking.invoice_no || 'Invoice not issued' %></span></div>
+  <div class="metric"><span>Total confirmed paid</span><strong data-testid="confirmed-paid"><%= money(booking.confirmed_paid) %></strong>
+    <% if (handoff.pending.length) { %><span class="metric-note" data-testid="pending-payment-summary"><%= handoff.pending.length %> pending · <%= money(handoff.pending.reduce((total, payment) => total + payment.payment_amount, 0)) %> excluded</span><% } %>
+  </div>
+  <div class="metric"><span>Outstanding balance</span><strong data-testid="outstanding"><%= money(booking.outstanding_balance) %></strong>
+    <% if (booking.booking_status === 'CANCELLED') { %><span class="metric-note">Booking closed · <a href="#cancellation">Refund details</a></span><% } %>
+  </div>
+</div>
+<section class="panel handoff-panel" aria-labelledby="next-actions">
+  <div class="panel-heading"><h2 id="next-actions">Next actions</h2><span class="muted"><%= label(staff.access_level) %></span></div>
+  <% if (handoff.actions.length) { %><ul class="handoff-list">
+    <% for (const action of handoff.actions) { %><li>
+      <span class="handoff-owner"><%= action.owner %></span>
+      <% if (action.href) { %><a class="row-link" href="<%= action.href %>"><%= action.label %></a><% } else { %><strong><%= action.label %></strong><% } %>
+      <p><%= action.detail %></p>
+    </li><% } %>
+  </ul><% } else { %><p class="empty"><%= cancellation?.refund_id ? 'Refund recorded. Review the cancellation amounts and letter below.' : 'No action is indicated by the current booking status.' %></p><% } %>
+</section>
+<nav class="module-nav" aria-label="Booking sections"><a href="#passengers">Passengers</a><a href="#payments">Payments</a><a href="#invoice">Invoice</a><a href="#instalments">Instalments</a><a href="#insurance">Insurance</a><a href="#cancellation">Cancellation and refund</a></nav>
+<% const canRemove = grant(staff, ['SALES','MANAGER']) && booking.booking_status === 'PENDING' && !booking.invoice_no && !plan
+  && passengers.length > 1 && !payments.some((payment) => ['PENDING','CONFIRMED'].includes(payment.payment_status)); %>
+<section class="panel" id="passengers">
+  <div class="panel-heading"><h2>Passengers</h2><span class="muted">Booked <%= booking.booked_on %></span></div>
+  <div class="table-scroll booking-table"><table role="table"><thead><tr role="row"><th scope="col">Customer</th><th scope="col">Room</th><th scope="col" class="number">Agreed price</th><th scope="col">Insurance</th><% if (canRemove) { %><th scope="col">Action</th><% } %></tr></thead><tbody>
+    <% for (const person of passengers) { %><tr role="row"><td role="cell" data-label="Traveller"><strong><%= person.customer_name %></strong><small class="cell-note">ID <%= person.customer_id %></small></td><td role="cell" data-label="Room"><%= label(person.room_type_name) %></td><td role="cell" data-label="Agreed price" class="number"><%= money(person.price_at_booking) %></td><td role="cell" data-label="Insurance"><%= person.policy_no ? (person.insurance_verified === 'Y' ? 'Verified' : 'Awaiting verification') : '—' %></td><% if (canRemove) { %><td role="cell" data-label="Action"><% if (!person.policy_no) { %>
+      <form method="post" action="/bookings/<%= booking.booking_id %>/passengers/remove" data-confirm="Remove this passenger and release their seat?">
+        <%- include('csrf') %><input type="hidden" name="customer" value="<%= person.customer_id %>">
+        <button class="button secondary small">Remove passenger</button>
+      </form><% } %></td><% } %></tr><% } %>
+  </tbody></table></div>
+  <% if (grant(staff, ['SALES','MANAGER']) && handoff.active && !booking.invoice_no && !plan) { %>
+    <details class="padded"><summary>Add a passenger</summary>
+      <form method="post" action="/bookings/<%= booking.booking_id %>/passengers" class="fields form-grid subsection">
+        <%- include('csrf') %>
+        <%- include('customer-picker', { field: 'customer', caption: 'Passenger customer', customer: null }) %>
+        <%- include('room-select', { rooms }) %>
+        <div><button class="button primary">Save passenger</button></div>
+      </form>
+    </details>
+  <% } %>
+</section>
+<section class="panel" id="payments">
+  <div class="panel-heading"><h2>Payments</h2><span class="muted">Initial deposit <strong><%= money(booking.first_deposit) %></strong></span></div>
+  <% if (payments.length) { %>
+  <div class="padded table-tools" data-table-search="booking-payment-table"><label>Search payment history<input type="search" placeholder="Receipt, date, type or status"></label><small aria-live="polite"></small></div>
+  <div class="table-scroll booking-table"><table role="table" id="booking-payment-table"><thead><tr role="row"><th scope="col">Date</th><th scope="col">Receipt</th><th scope="col">Type</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col" class="number">Amount</th></tr></thead><tbody>
+    <% for (const payment of payments) { %><tr role="row" data-search-row><td role="cell" data-label="Date"><%= payment.paid_on %></td><td role="cell" data-label="Receipt"><%= payment.receipt_number || '—' %></td><td role="cell" data-label="Type"><%= label(payment.payment_type) %></td><td role="cell" data-label="Method"><%= label(payment.payment_method) %></td><td role="cell" data-label="Status"><span class="status <%= payment.payment_status.toLowerCase() %>"><%= label(payment.payment_status) %></span></td><td role="cell" data-label="Amount" class="number"><%= money(payment.payment_amount) %></td></tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No payments recorded.</p><% } %>
+  <% if (handoff.pay) { %>
+    <div class="padded subsection" id="payment-form">
+      <h3>Record payment</h3>
+      <form method="post" action="/bookings/<%= booking.booking_id %>/payments" class="fields form-grid" data-testid="record-payment">
+        <%- include('csrf') %>
+        <input type="hidden" name="_submission" value="<%= newSubmission() %>">
+        <label>Payment type<select name="paymentType"><option value="DEPOSIT">Deposit</option><% if (grant(staff, ['ACCOUNTS','MANAGER'])) { %><option value="BALANCE" <%= handoff.balanceBlocked ? 'disabled' : '' %>>Balance</option><option value="INSTALMENT" <%= handoff.instalmentBlocked ? 'disabled' : '' %>>Instalment</option><% } %></select></label>
+        <% if (grant(staff, ['ACCOUNTS','MANAGER']) && (handoff.balanceBlocked || handoff.instalmentBlocked)) { %>
+          <div class="payment-help span-two"><% for (const reason of [handoff.balanceBlocked, handoff.instalmentBlocked].filter(Boolean)) { %><p><%= reason %></p><% } %></div>
+        <% } %>
+        <label>Payment date<input type="date" name="paidOn" value="<%= today < booking.booked_on ? booking.booked_on : today %>" required></label>
+        <label>Amount (MYR)<input type="number" name="amount" min="0.01" step="0.01" required></label>
+        <div><label>Receipt number<input name="receipt" maxlength="40" aria-describedby="receipt-help"></label><small id="receipt-help" class="cell-note">Required for confirmed payments.</small></div>
+        <label>Payment method<select name="method"><% for (const value of paymentMethods) { %><option value="<%= value %>"><%= label(value) %></option><% } %></select></label>
+        <label>Payment context<select name="context"><% for (const value of contexts) { %><option value="<%= value %>"><%= label(value) %></option><% } %></select></label>
+        <label>Payment status<select name="status"><option value="CONFIRMED">Confirmed</option><option value="PENDING">Pending</option></select></label>
+        <div class="align-end"><button class="button primary">Save payment</button></div>
+      </form>
+    </div>
+  <% } %>
+</section>
+
+<%- include('operations') %>

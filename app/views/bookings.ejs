@@ -1,0 +1,40 @@
+<div class="page-heading">
+  <div><h1>Booking desk</h1><p>Review reservations, deposits and balances.</p></div>
+  <% if (grant(staff, ['SALES','MANAGER'])) { %><a class="button primary" href="/bookings/new">New booking</a><% } %>
+</div>
+<div class="metrics desk-metrics">
+  <div class="metric"><span>Upcoming open departures</span><strong><%= upcoming.filter((item) => item.departure_status === 'OPEN').length %></strong></div>
+  <div class="metric"><span>Upcoming confirmed groups</span><strong><%= upcoming.filter((item) => item.departure_status === 'CONFIRMED').length %></strong></div>
+  <div class="metric"><span>Seats available on upcoming trips</span><strong><%= upcoming.reduce((sum, item) => sum + item.remaining_seats, 0) %></strong></div>
+</div>
+<section class="upcoming" aria-labelledby="next-departures">
+  <header><h2 id="next-departures">Upcoming departures</h2><a class="row-link" href="/departures">View all departures</a></header>
+  <% if (upcoming.length) { %><div class="departure-grid">
+    <% for (const item of upcoming.slice(0, 3)) { %><%- include('departure-card', { item }) %><% } %>
+  </div><% } else { %><p class="empty panel">No upcoming departures are open for booking.</p><% } %>
+</section>
+<section class="panel">
+  <div class="panel-heading">
+    <h2>Bookings</h2>
+    <form action="/bookings" method="get" class="inline-form table-filter">
+      <label>Find booking<input type="search" name="q" value="<%= term || '' %>" maxlength="120" placeholder="#Booking, customer or trip"></label>
+      <label>Status
+        <select name="status"><option value="">All statuses</option>
+          <% for (const option of bookingStatuses) { %><option value="<%= option %>" <%= status === option ? 'selected' : '' %>><%= label(option) %></option><% } %>
+        </select>
+      </label><button class="button secondary">Search</button><% if (term || status) { %><a class="row-link" href="/bookings">Clear</a><% } %>
+    </form>
+  </div>
+  <% if (bookings.length) { %><div class="table-scroll"><table><thead><tr>
+    <th scope="col">Booking</th><th scope="col">Customer</th><th scope="col">Departure</th><th scope="col">Status</th><th scope="col" class="number">Paid</th><th scope="col" class="number">Balance</th>
+  </tr></thead><tbody>
+    <% for (const booking of bookings) { %><tr>
+      <td><a class="row-link" href="/bookings/<%= booking.booking_id %>">#<%= booking.booking_id %></a></td>
+      <td><strong><%= booking.customer_name %></strong><small class="cell-note"><%= booking.passenger_count %> passenger<%= booking.passenger_count === 1 ? '' : 's' %></small></td>
+      <td><%= booking.package_name %><small class="cell-note"><%= booking.departure_on %></small></td>
+      <td><span class="status <%= booking.booking_status.toLowerCase() %>"><%= label(booking.booking_status) %></span></td>
+      <td class="number"><%= money(booking.confirmed_paid) %></td><td class="number"><%= money(booking.outstanding_balance) %></td>
+    </tr><% } %>
+  </tbody></table></div><% } else { %><p class="empty">No bookings match this filter.</p><% } %>
+</section>
+<%- include('decisions') %>

@@ -1,0 +1,11 @@
+<form method="post" action="/tours<%= tour ? '/' + tour.package_id : '' %>" class="fields form-grid">
+  <%- include('csrf') %>
+  <label>Package name<input name="name" value="<%= tour?.package_name || '' %>" required maxlength="120"></label>
+  <label>Destination<input name="destination" value="<%= tour?.destination || '' %>" required maxlength="120"></label>
+  <label>Hotel<input name="hotel" value="<%= tour?.hotel_name || '' %>" maxlength="120"></label>
+  <label>Meals<input name="meals" value="<%= tour?.meals_included || '' %>" maxlength="200"></label>
+  <label>Air ticket<select name="air"><option value="Y">Included</option><option value="N" <%= tour?.air_ticket_included === 'N' ? 'selected' : '' %>>Separate</option></select></label>
+  <label>Admission tickets<select name="admission"><option value="Y">Included</option><option value="N" <%= tour?.admission_included === 'N' ? 'selected' : '' %>>Separate</option></select></label>
+  <label class="span-two">Itinerary<textarea name="itinerary" rows="5" maxlength="2000"><%= tour?.itinerary || '' %></textarea></label>
+  <div><button class="button primary"><%= tour ? 'Save package changes' : 'Create package' %></button></div>
+</form>

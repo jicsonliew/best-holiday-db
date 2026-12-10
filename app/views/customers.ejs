@@ -1,0 +1,25 @@
+<div class="page-heading"><div><h1>Customers</h1><p>Find an existing record or register a customer before booking.</p></div></div>
+<div class="split">
+  <section class="panel">
+    <div class="panel-heading"><h2>Find a customer</h2></div>
+    <form method="get" action="/customers" class="inline-form search-form">
+      <label>Search by name, passport or ID<input type="search" name="q" value="<%= term %>" maxlength="120" required></label>
+      <button class="button primary">Search</button>
+    </form>
+    <% if (matches.length) { %><div class="table-scroll"><table><thead><tr><th scope="col">Customer</th><th scope="col">Passport</th><th scope="col">Action</th></tr></thead><tbody>
+      <% for (const customer of matches) { %><tr><td><a class="row-link" href="/customers/<%= customer.customer_id %>"><%= customer.customer_name %></a><small class="cell-note">ID <%= customer.customer_id %></small></td><td><%= customer.passport_number %></td><td><a class="row-link" href="/bookings/new?lead=<%= customer.customer_id %>">Use for booking</a></td></tr><% } %>
+    </tbody></table></div><% } else { %><p class="empty"><%= term ? 'No customers matched this search.' : 'Enter a search to see customer records.' %></p><% } %>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h2>Register customer</h2></div>
+    <form method="post" action="/customers" class="fields padded">
+      <%- include('csrf') %>
+      <label>Full name<input name="name" required maxlength="120"></label>
+      <label>Passport number<input name="passport" required maxlength="30"></label>
+      <label>Passport expiry<input type="date" name="expiry" required></label>
+      <label>IC number <small>Optional</small><input name="ic" maxlength="30"></label>
+      <label>Phone number <small>Optional</small><input name="phone" maxlength="30"></label>
+      <button class="button primary">Save customer</button>
+    </form>
+  </section>
+</div>

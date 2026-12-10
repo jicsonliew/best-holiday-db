@@ -1,0 +1,41 @@
+<div class="page-heading"><div><a class="back-link" href="/bookings">Booking desk</a><h1>New booking</h1><p>Choose a departure and add at least one passenger.</p></div></div>
+<form method="post" action="/bookings" class="stack" id="new-booking">
+  <%- include('csrf') %>
+  <input type="hidden" name="_submission" value="<%= newSubmission() %>">
+  <section class="panel">
+    <div class="panel-heading"><h2>Departure and lead customer</h2></div>
+    <div class="fields padded form-grid">
+      <label>Package<select data-package-filter><option value="">All packages</option><% for (const name of [...new Set(departures.map((item) => item.package_name))].sort()) { %><option><%= name %></option><% } %></select></label>
+      <label>Departure<select name="departure" required><option value="">Choose a departure</option>
+        <% for (const item of departures) { %><option value="<%= item.departure_id %>" data-package="<%= item.package_name %>" data-price="<%= item.package_price ?? '' %>" data-seats="<%= item.remaining_seats %>" <%= departure === item.departure_id ? 'selected' : '' %>><%= item.package_name %> · <%= item.departure_on %> · <%= item.remaining_seats %> seats available</option><% } %>
+      </select></label>
+      <label>Booking date<input type="date" name="bookedOn" value="<%= today %>" required></label>
+      <label>Booking source<select name="agent"><option value="">Direct booking</option><% for (const agent of agents) { %><option value="<%= agent.agent_id %>"><%= agent.agent_name %></option><% } %></select></label>
+      <div class="span-two picker-heading"><a class="row-link" href="/customers" target="_blank" rel="noopener">Register a customer in a new tab</a><%- include('customer-picker', { field: 'lead', caption: 'Lead customer', customer: lead }) %></div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h2>Passengers</h2><button type="button" class="button secondary small" data-add-passenger>Add passenger</button></div>
+    <div class="padded" id="passenger-list">
+      <div class="passenger-entry" data-passenger>
+        <%- include('customer-picker', { field: 'passenger', caption: 'Passenger customer', customer: lead }) %>
+        <%- include('room-select', { rooms }) %>
+      </div>
+    </div>
+  </section>
+  <div class="form-actions"><a class="button secondary" href="/bookings">Cancel</a><button type="button" class="button primary" data-review-booking>Review booking</button></div>
+  <dialog class="review-dialog" id="booking-review" aria-labelledby="review-title">
+    <h2 id="review-title">Review booking</h2>
+    <p class="muted" data-review-trip></p>
+    <dl class="fields review-facts" data-review-facts></dl>
+    <p class="muted" data-review-note>Oracle checks prices, passports and capacity when you save.</p>
+    <div class="form-actions"><button type="button" class="button secondary" data-close-review>Edit booking</button><button type="submit" class="button primary">Save booking</button></div>
+  </dialog>
+</form>
+<template id="passenger-template">
+  <div class="passenger-entry" data-passenger>
+    <%- include('customer-picker', { field: 'passenger', caption: 'Passenger customer', customer: null }) %>
+    <%- include('room-select', { rooms }) %>
+    <button type="button" class="button secondary small" data-remove-passenger>Remove</button>
+  </div>
+</template>

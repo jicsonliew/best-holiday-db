@@ -1,0 +1,9 @@
+grant execute on best_holiday.bh_staff_maintenance to bh_staff_app;
+grant read on best_holiday.bh_app_tours to bh_staff_app;
+grant read on best_holiday.bh_app_schedule to bh_staff_app;
+grant read on best_holiday.bh_app_family to bh_staff_app;
+grant read on best_holiday.bh_app_audit to bh_staff_app;
+grant read on best_holiday.bh_app_staff_directory to bh_staff_app;
+grant read on best_holiday.bh_app_departments to bh_staff_app;
+grant read on best_holiday.bh_app_roles to bh_staff_app;
+grant read on best_holiday.bh_app_agents to bh_staff_app;

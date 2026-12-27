@@ -6,6 +6,7 @@
 
 -- =====================================================================
 -- PART A: SEARCH QUERIES (LIKE, BETWEEN, AND / OR, ORDER BY)
+-- Date ranges use TRUNC() so a row with a time on the last day (for example noon on 31 March) is still included.
 -- =====================================================================
 
 -- M2-S01 | Customer registration | Find customers whose name starts with "Lim" (staff then check the IC number to tell similar names apart).
@@ -20,11 +21,11 @@ FROM tour_package
 WHERE UPPER(package_name) LIKE UPPER('%japan%')
 ORDER BY package_name;
 
--- M2-S03 | Departure planning | List departures leaving between 1 January and 31 March 2027, earliest first.
+-- M2-S03 | Departure planning | List departures leaving between 1 January and 31 March 2027 (whole last day included), earliest first.
 SELECT d.departure_id, p.package_name, d.departure_date, d.package_price, d.departure_status
 FROM departure d
 INNER JOIN tour_package p ON p.package_id = d.package_id
-WHERE d.departure_date BETWEEN DATE '2027-01-01' AND DATE '2027-03-31'
+WHERE TRUNC(d.departure_date) BETWEEN DATE '2027-01-01' AND DATE '2027-03-31'
 ORDER BY d.departure_date;
 
 -- M2-S04 | Tour enquiries | Find OPEN departures priced at RM 4,500 or less that go to China or South Korea, cheapest first.
@@ -36,12 +37,12 @@ WHERE d.departure_status = 'OPEN'
   AND (p.destination = 'China' OR p.destination = 'South Korea')
 ORDER BY d.package_price;
 
--- M2-S05 | Booking follow-up | Find PENDING bookings made in November 2026 so staff can chase the customer.
+-- M2-S05 | Booking follow-up | Find PENDING bookings made in November 2026 (whole last day included) so staff can chase the customer.
 SELECT b.booking_id, c.customer_name, c.phone_number, b.booking_date, b.booking_status
 FROM booking b
 INNER JOIN customer c ON c.customer_id = b.customer_id
 WHERE b.booking_status = 'PENDING'
-  AND b.booking_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-30'
+  AND TRUNC(b.booking_date) BETWEEN DATE '2026-11-01' AND DATE '2026-11-30'
 ORDER BY b.booking_date;
 
 -- M2-S06 | Payment tracking | Find payments of RM 500 or more that are still PENDING or FAILED, oldest first.
@@ -51,10 +52,10 @@ WHERE (payment_status = 'PENDING' OR payment_status = 'FAILED')
   AND payment_amount >= 500
 ORDER BY payment_date;
 
--- M2-S07 | Customer registration | Find customers whose passport expires during 2027 so staff can remind them before they travel.
+-- M2-S07 | Customer registration | Find customers whose passport expires during 2027 (whole last day included) so staff can remind them before they travel.
 SELECT customer_id, customer_name, phone_number, passport_number, passport_expiry_date
 FROM customer
-WHERE passport_expiry_date BETWEEN DATE '2027-01-01' AND DATE '2027-12-31'
+WHERE TRUNC(passport_expiry_date) BETWEEN DATE '2027-01-01' AND DATE '2027-12-31'
 ORDER BY passport_expiry_date;
 
 -- =====================================================================

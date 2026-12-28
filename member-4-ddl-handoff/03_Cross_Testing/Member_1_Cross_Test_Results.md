@@ -4,6 +4,8 @@
 **Environment** Oracle APEX 26.2.2, SQL Workshop, 28 December 2026<br>
 **Source** [Member 1 UPDATE and DELETE](https://github.com/jicsonliew/best-holiday-db/blob/bc4d62a4764f3a05d637e9b33f4e4f78965ca6a2/member-1-dml-handoff/01_Scripts/04_dml_update_delete.sql)
 
+[Oracle APEX results screenshot](Screenshots/Oracle_APEX_Results.png) · Saved run, rendered from the APEX print view with the account footer omitted.
+
 **All 17 tests passed.** Oracle reported 137 successful script statements and zero unhandled errors. D-02 passed because the foreign key blocked deletion. D-03 removed 15 rows across eight tables. D-04 restored all 15 and preserved the earlier committed changes.
 
 The test script created a clean copy using Member 4's DDL and Member 1's seed, with the prefix `M4X28_` on test tables and constraints. Oracle checked 20 tables, 22 foreign keys and 113 seed rows. The claim of 104 rows in the seed comment needs correction.

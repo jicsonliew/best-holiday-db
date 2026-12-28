@@ -1,0 +1,18 @@
+TEST_ID,BEFORE_VALUE,AFTER_VALUE,AFFECTED,OUTCOME,NOTE
+D-01,"BOOKING=1000, CANCELLATION=1000, DEPARTURE=1000, DEPARTURE=1004","BOOKING=1000, CANCELLATION=1000",2,Pass,
+D-02,1001,1001,0,Pass,ORA-02292: integrity constraint (M4X28_FK_PASSENGER_CUSTOMER) violated - child record found
+D-03.1,2,0,2,Pass,Restored: 2
+D-03.2,2,0,2,Pass,Restored: 2
+D-03.3,4,0,4,Pass,Restored: 4
+D-03.4,2,0,2,Pass,Restored: 2
+D-03.5,1,0,1,Pass,Restored: 1
+D-03.6,1,0,1,Pass,Restored: 1
+D-03.7,2,0,2,Pass,Restored: 2
+D-03.8,1,0,1,Pass,Restored: 1
+D-04,16 checks,16 checks,,Pass,Rollback and unchanged block replay
+U-01,012-7788990,012-1234567,1,Pass,
+U-02,2388,2588,1,Pass,
+U-03,"Double=0, Single=600, Triple=150, Twin=0","Double=0, Single=650, Triple=200, Twin=0",2,Pass,
+U-04,"1002=PENDING, 1006=PENDING, 1008=PENDING","1002=CONFIRMED, 1006=CONFIRMED, 1008=PENDING",2,Pass,
+U-05,N,Y,1,Pass,
+U-06,none,1000 UPDATE 2388 to 2588,1,Pass,

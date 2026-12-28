@@ -303,7 +303,7 @@ INSERT INTO audit_log (staff_id, table_name, record_id, column_name, action_type
 INSERT INTO audit_log (staff_id, table_name, record_id, column_name, action_type, old_value, new_value) VALUES
     (1000, 'CANCELLATION', '1000', 'REFUNDABLE_AMOUNT','INSERT', NULL,      '511.20');
 
--- Done: 20 tables filled, 104 rows total. Quick check:
+-- Done: 20 tables filled, 113 rows total. Quick check:
 SELECT 'department' AS table_name, COUNT(*) AS rows_loaded FROM department
 UNION ALL SELECT 'staff_role',               COUNT(*) FROM staff_role
 UNION ALL SELECT 'staff',                    COUNT(*) FROM staff
